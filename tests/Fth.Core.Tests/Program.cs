@@ -26,6 +26,7 @@ StateTests.Register(Add);
 DurabilityTests.Register(Add);
 CanonTests.Register(Add);
 ModelTests.Register(Add);
+PrivateControlTests.Register(Add);
 ConventionsTests.Register(Add);
 var selected = cases.Where(testCase => only is null || (testCase.Group + "/" + testCase.Name).Contains(only,
     StringComparison.OrdinalIgnoreCase)).ToArray();

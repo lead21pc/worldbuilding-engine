@@ -11,7 +11,7 @@ Thank you for looking. One person maintains this project in their spare time, so
 | Report a bad model answer | Open an issue with the model name, the question, the sources it needed and what was wrong |
 | Fix a bug | Send a pull request with a test that fails without the fix |
 | Add a feature | Open an issue first. The app stays small on purpose, and a feature needs a real problem behind it |
-| Adapt it to your own world | Fork it. That is an expected use |
+| Adapt it to your own world | Add [private controls](docs/controls.md#private-controls), or fork it. Both are expected uses |
 
 **Never post private lore**, conversations or files from your `.feather-core` folder.
 

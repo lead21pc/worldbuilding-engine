@@ -47,6 +47,7 @@ internal static class Program
             ("closing_during_turn_reopens_with_unfinished_task", CloseAndReopen),
             ("second_window_is_read_only", OpenTwice),
             ("missing_store_is_reported_not_recreated", ReportMissingStore),
+            ("private_controls_are_shown_and_faults_block_opening", ShowPrivateControls),
             ("live_question_on_sample_lore", AskRealModel)
         })
         {
@@ -276,6 +277,24 @@ internal static class Program
         window = Open();
         IsTrue(window.Workspace is { IsReadOnly: true }, "a missing store was silently recreated");
         IsTrue(Find<Control>(window, "ReadOnlyBanner") is { IsEffectivelyVisible: true }, "no banner");
+        window.Close();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static void ShowPrivateControls()
+    {
+        var folder = Path.Combine(home, "app", "controls");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "HARBOR.md"), "Private text.");
+        var window = Open();
+        IsTrue(window.Workspace is null, "lore was opened with a faulty private control");
+        IsTrue(ReadText(window).Contains("catalog.json"), "the faulty part is not named");
+        IsTrue(!Directory.Exists(Path.Combine(home, "app", "stores")), "a store was created before the controls were checked");
+        File.WriteAllText(Path.Combine(folder, "catalog.json"),
+            "{\"controls\":[{\"id\":\"HARBOR\",\"payload_reference\":\"HARBOR.md\",\"include_trigger\":\"x\",\"exclude_trigger\":\"y\"}]}");
+        window.OpenWorkspace(corpus);
+        IsTrue(Get<TextBlock>(window, "PrivateControls") is { IsEffectivelyVisible: true, Text: "Control riêng: HARBOR" }, "private control is not shown");
+        Capture(window, "private");
         window.Close();
         Dispatcher.UIThread.RunJobs();
     }

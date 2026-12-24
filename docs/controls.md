@@ -15,6 +15,7 @@ A control never holds lore. It must work for a fantasy kingdom, a space station 
 | [ACTOR_RECEPTION](../src/Fth.Core/Controls/ACTOR_RECEPTION.md) | How people receive laws, orders, rumours and doctrine |
 | [BELIEF_CULTURE](../src/Fth.Core/Controls/BELIEF_CULTURE.md) | Religion, custom, symbols and how they spread |
 | [MORTALITY](../src/Fth.Core/Controls/MORTALITY.md) | Survival, rescue, capture, death and return |
+| [PROFESSION](../src/Fth.Core/Controls/PROFESSION.md) | What a job does and does not imply: status, consent, debt, private access, stigma |
 
 ## How the app uses them
 
@@ -87,6 +88,41 @@ Writing advice:
 3. Raise the number of controls in the test `built_in_controls_load_with_triggers` in `tests/Fth.Core.Tests/ModelTests.cs`.
 4. Continue with steps 2 to 4 above, and add a row to the table on this page.
 
-To remove one, delete its file, its entry and every reference to its ID in the catalog, and lower the number in the test. Conversations that already use a removed control no longer open correctly, so do this only in a new `FTH_HOME`.
+To remove one, delete its file, its entry and every reference to its ID in the catalog, and lower the number in the test. Old conversations that use a removed control can still be read, but not continued.
 
-Controls that only make sense for your own world are welcome in your fork. A pull request should be useful in any world.
+A pull request should be useful in any world. Keep controls that only fit your own world private, as described next.
+
+## Private controls
+
+You can add controls without changing the source code. They stay on your computer and are sent to the model only when it asks for them, like the built-in ones.
+
+1. Create the folder `.feather-core/controls` in your home folder, or `controls` inside `FTH_HOME` if you set it.
+2. Put your control there, for example `HARBOR.md`. The format above is recommended, not checked.
+3. Add a `catalog.json` that lists it:
+
+   ```json
+   {
+     "conditions": {
+       "tide_material": "Tides materially decide the reasoning."
+     },
+     "controls": [
+       {
+         "id": "HARBOR",
+         "payload_reference": "HARBOR.md",
+         "include_trigger": "The conclusion depends on how a port works.",
+         "exclude_trigger": "A port is only mentioned.",
+         "hard_requires": ["STRUCTURE_AGENCY"],
+         "conditional_requires": [{ "when": "tide_material", "target": "ECONOMY" }]
+       }
+     ]
+   }
+   ```
+
+4. Reopen the app. The names of your controls appear above the button that changes the lore folder.
+
+Notes:
+
+- `conditions`, `hard_requires`, `conditional_requires` and `payload_sha256` are optional. You may use the built-in conditions without declaring them.
+- Private controls add to the built-in ones. They cannot replace one or reuse its ID.
+- If something is wrong, for example a `.md` file that the catalog does not list, the app names the part and does not open your lore. It never leaves a control out silently.
+- After you edit a control, reopen the app. The new text is used the next time a conversation continues.

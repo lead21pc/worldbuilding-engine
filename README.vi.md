@@ -15,7 +15,7 @@ Hình dung như SillyTavern, nhưng dành cho phần dựng thế giới thay v�
 - **Chỉ bạn mới tạo được canon.** Viết dòng `Thông tin này là [canon]` ở cuối tin nhắn rồi bấm xác nhận trên thẻ hiện ra. Mô hình không có cách nào tự làm việc này.
 - **Nguồn được giao trọn vẹn và liệt kê rõ.** Mô hình xin tệp nào, app đọc nguyên tệp đó và cho bạn thấy câu trả lời dựa vào đâu. Tệp đổi về sau thì câu trả lời được đánh dấu.
 - **Câu chưa chốt thì vẫn để mở.** Việc nào thuộc quyền bạn quyết, app hỏi bạn thay vì tự bịa.
-- **Có bước kiểm lập luận.** Bảy bộ kiểm có sẵn (thể chế, kinh tế, chiến tranh, tín ngưỡng, sinh tử…) được gọi khi chủ đề cần đến. Chúng là tệp Markdown tiếng Anh, bạn đọc và sửa được: xem [docs/controls.md](docs/controls.md).
+- **Có bước kiểm lập luận.** Tám bộ kiểm có sẵn (thể chế, kinh tế, chiến tranh, tín ngưỡng, nghề nghiệp, sinh tử…) được gọi khi chủ đề cần đến. Chúng là tệp Markdown tiếng Anh, bạn đọc và sửa được: xem [docs/controls.md](docs/controls.md). Bạn cũng thêm được bộ kiểm riêng trong `.feather-core/controls` mà không phải sửa mã.
 - **Việc dở không mất.** Tắt app giữa chừng, mở lại rồi làm tiếp.
 - **Không ghi vào tệp lore.** Bản này chỉ đọc.
 

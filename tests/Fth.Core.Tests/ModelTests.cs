@@ -286,7 +286,7 @@ internal static class ModelTests
         Add("built_in_controls_load_with_triggers", () =>
         {
             var controls = ControlCatalog.LoadBuiltIn().Controls;
-            Assert.AreEqual(7, controls.Count);
+            Assert.AreEqual(8, controls.Count);
             Assert.IsTrue(controls.Values.All(control => control.IncludeTrigger.Length > 0 && control.ExcludeTrigger.Length > 0));
         });
         Add("live_case_sources_are_readable", () =>

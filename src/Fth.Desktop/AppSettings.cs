@@ -20,6 +20,8 @@ internal sealed class AppSettings
     internal static string DirectoryPath => Path.GetFullPath(Environment.GetEnvironmentVariable("FTH_HOME")
         ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".feather-core"));
 
+    internal static string ControlsPath => Path.Combine(DirectoryPath, "controls");
+
     private static string FilePath => Path.Combine(DirectoryPath, "settings.json");
 
     internal static AppSettings Load() => File.Exists(FilePath)

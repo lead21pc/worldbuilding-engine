@@ -33,6 +33,7 @@ internal sealed class MainWindow : Window
     private readonly Border readOnlyBanner = new() { Name = "ReadOnlyBanner", Background = warning, Padding = new(12, 8), IsVisible = false };
     private readonly TextBlock readOnlyText = CreateText("");
     private readonly ListBox taskList = new() { Name = "TaskList" };
+    private readonly TextBlock privateControlsText = new() { Name = "PrivateControls", FontSize = 12, TextWrapping = TextWrapping.Wrap };
     private readonly Button changeFolderButton = CreateButton("ChangeFolderButton", UserText.ChangeFolder);
     private readonly ScrollViewer scroll = new() { HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
     private readonly StackPanel transcript = new() { Name = "Transcript", Spacing = 12 };
@@ -132,10 +133,11 @@ internal sealed class MainWindow : Window
             if (!refreshingList && taskList.SelectedItem is ListBoxItem { Tag: string id })
                 SelectTask(id);
         };
-        var sidebar = new Grid { RowDefinitions = new("Auto,*,Auto"), RowSpacing = 8, Margin = new(12) };
+        var sidebar = new Grid { RowDefinitions = new("Auto,*,Auto,Auto"), RowSpacing = 8, Margin = new(12) };
         Place(sidebar, newTaskButton, 0);
         Place(sidebar, taskList, 1);
-        Place(sidebar, changeFolderButton, 2);
+        Place(sidebar, privateControlsText, 2);
+        Place(sidebar, changeFolderButton, 3);
         Place(mainView, sidebar, 1);
 
         scroll.Content = new StackPanel { Spacing = 12, Margin = new(0, 0, 14, 0), Children = { transcript, cards } };
@@ -232,6 +234,8 @@ internal sealed class MainWindow : Window
                 if (exception is not (ModelException or CoreException))
                     ShowError(errorText, UserText.DescribeError(exception));
             };
+            privateControlsText.Text = UserText.DescribePrivateControls(Workspace.PrivateControls);
+            privateControlsText.IsVisible = Workspace.PrivateControls.Count > 0;
             selectedId = null;
             drafts.Clear();
             composer.Text = "";

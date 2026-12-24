@@ -8,7 +8,7 @@ internal static class UserText
 
     internal const string SetupHeading = "Chọn thư mục lore";
     internal const string SetupExplanation = "Ứng dụng chỉ đọc các tệp trong thư mục này, không sửa tệp nào.";
-    internal const string ConsentText = "Khi bạn hỏi, câu hỏi, cuộc trò chuyện và phần lore cần cho câu trả lời sẽ được gửi tới Anthropic "
+    internal const string ConsentText = "Khi bạn hỏi, câu hỏi, cuộc trò chuyện và phần lore và control cần cho câu trả lời sẽ được gửi tới Anthropic "
         + "qua Claude CLI trên máy này, bằng tài khoản bạn đã đăng nhập. Bạn chỉ cần đồng ý một lần.";
     internal const string ChooseFolder = "Chọn thư mục…";
     internal const string NoFolder = "Chưa chọn thư mục";
@@ -58,6 +58,8 @@ internal static class UserText
         _ => model
     };
 
+    internal static string DescribePrivateControls(IReadOnlyList<string> ids) => "Control riêng: " + string.Join(", ", ids);
+
     internal static string DescribeSources(int count) => $"Nguồn đã dùng ({count})";
 
     internal static string DescribeProgress(int steps) => steps == 0 ? "Model đang làm việc…" : $"Model đang làm việc… đã xong {steps} bước";
@@ -96,6 +98,8 @@ internal static class UserText
     internal static string DescribeError(Exception exception) => exception switch
     {
         ModelException failure => DescribeError(failure.Error),
+        CoreException { Code: ErrorCode.PRIVATE_CONTROLS_INVALID } failure => $"Control riêng bị lỗi ở \"{failure.Parameter}\". "
+            + $"Hãy sửa trong thư mục {AppSettings.ControlsPath} rồi mở lại. Ứng dụng chưa mở lore để tránh trả lời khi thiếu bước kiểm.",
         CoreException failure => DescribeError(failure.Code),
         UnauthorizedAccessException => "Không có quyền mở thư mục hoặc tệp này.",
         IOException => "Không đọc hoặc ghi được tệp. Hãy kiểm tra ổ đĩa và thư mục.",
@@ -121,6 +125,7 @@ internal static class UserText
         ErrorCode.ISSUE_INVALID => "Tệp 92 (vấn đề còn mở) sai định dạng.",
         ErrorCode.PATH_INVALID or ErrorCode.PATH_LINK => "Thư mục hoặc đường dẫn tệp lore không hợp lệ.",
         ErrorCode.BUDGET_EXCEEDED => "Cuộc này đã vượt lượng nội dung gửi được một lần. Hãy mở cuộc mới với câu hỏi hẹp hơn.",
+        ErrorCode.CONTROL_INVALID => "Cuộc này dùng một control không còn trong ứng dụng. Hãy khôi phục control đó rồi mở lại, hoặc mở cuộc mới.",
         ErrorCode.CANON_CONFIRMATION => "Nội dung canon đang trống hoặc đã được xử lý.",
         ErrorCode.STORE_CORRUPT or ErrorCode.BLOB_CORRUPT => "Kho lưu cuộc trò chuyện bị hỏng một phần.",
         _ => $"Không thực hiện được (mã {error})."

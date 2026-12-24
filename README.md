@@ -17,7 +17,7 @@ A chat model that helps with a large setting tends to fail in the same few ways:
 - **Only you make canon.** End your message with the line `Thông tin này là [canon]` ("this information is [canon]"), then confirm the card that appears. The model has no way to do it.
 - **Sources are delivered whole and listed.** The model asks for a module; the app reads it from disk, sends the full text and shows what each answer was based on. If a file changes later, the answer is marked.
 - **Open questions stay open.** When something is yours to decide, you get a question card instead of an invented answer.
-- **Reasoning checks.** Seven built-in [controls](docs/controls.md) (institutions, economy, war, belief, mortality and others) are pulled in when the subject calls for them. They are plain English Markdown that you can read and change.
+- **Reasoning checks.** Eight built-in [controls](docs/controls.md) (institutions, economy, war, belief, professions, mortality and others) are pulled in when the subject calls for them. They are plain English Markdown that you can read and change, and you can [add private ones](docs/controls.md#private-controls) without touching the code.
 - **Unfinished work survives.** Close or kill the app in the middle of an answer, reopen it and continue.
 - **Your lore files are never written.** This version only reads them.
 
@@ -41,7 +41,7 @@ Choose the folder `examples/sample-lore`, agree to send lore to the model, and a
 
 ## What leaves your computer
 
-Your question, the conversation, and every lore file the model asks for are sent to Anthropic through Claude Code, under the terms of your account. Nothing is sent before you agree in the app. The app has no telemetry and no server.
+Your question, the conversation, and every lore file and control the model asks for are sent to Anthropic through Claude Code, under the terms of your account. Nothing is sent before you agree in the app. The app has no telemetry and no server.
 
 Claude Code runs without tools, MCP servers, project settings or saved sessions, in an empty folder. API keys in your environment are not passed to it.
 

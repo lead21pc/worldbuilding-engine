@@ -3,7 +3,9 @@
     "institutional_interface_material": "Institutional authority, membership, rules or enforcement materially decide the reasoning.",
     "economic_mechanism_material": "Exchange, incentives, contracts, resources or economic stabilization materially decide the reasoning.",
     "operational_conflict_material": "War, combat, command or another operational conflict materially decides the reasoning.",
-    "actor_reception_material": "How an actor receives, judges or responds to a rule, order or other signal materially decides the reasoning."
+    "actor_reception_material": "How an actor receives, judges or responds to a rule, order or other signal materially decides the reasoning.",
+    "belief_culture_material": "Doctrine, custom, cultural variation, transmission or recognition of a symbol materially decides the reasoning.",
+    "mortality_material": "Death, survival, rescue, capture or return materially decides the reasoning."
   },
   "controls": [
     {
@@ -112,6 +114,42 @@
         }
       ],
       "payload_sha256": "0011028F029A5F49B23F1B3A12D6E13882CE0CFEACC2613908969707BFCC1D34"
+    },
+    {
+      "id": "PROFESSION",
+      "payload_reference": "PROFESSION.md",
+      "include_trigger": "The conclusion depends on what a profession or professional tie implies: status, services, consent, debt, freedom to leave, private access, stigma, grey-market activity or political use.",
+      "exclude_trigger": "A person's job is only mentioned and nothing is concluded from it.",
+      "hard_requires": [
+        "STRUCTURE_AGENCY"
+      ],
+      "conditional_requires": [
+        {
+          "when": "institutional_interface_material",
+          "target": "INSTITUTIONS"
+        },
+        {
+          "when": "economic_mechanism_material",
+          "target": "ECONOMY"
+        },
+        {
+          "when": "actor_reception_material",
+          "target": "ACTOR_RECEPTION"
+        },
+        {
+          "when": "belief_culture_material",
+          "target": "BELIEF_CULTURE"
+        },
+        {
+          "when": "mortality_material",
+          "target": "MORTALITY"
+        },
+        {
+          "when": "operational_conflict_material",
+          "target": "WAR"
+        }
+      ],
+      "payload_sha256": "6BB30CA39B321C18BA8174447A85F1A812CD47A090E3C65C6A42E792D9E0815D"
     }
   ]
 }

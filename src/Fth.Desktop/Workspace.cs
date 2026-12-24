@@ -24,6 +24,8 @@ internal sealed class Workspace : IDisposable
 
     internal string CorpusPath { get; }
 
+    internal IReadOnlyList<string> PrivateControls { get; }
+
     internal bool IsReadOnly => store.ReadOnly;
 
     internal IReadOnlyList<Fault> Diagnostics => store.Diagnostics;
@@ -39,10 +41,12 @@ internal sealed class Workspace : IDisposable
         var identity = SafePaths.ResolveIdentity(CorpusPath);
         if (!settings.OpenedCorpora.Contains(identity))
             TaskHost.RequireReadableCorpus(CorpusPath);
+        var controls = ControlCatalog.Load(AppSettings.ControlsPath);
+        PrivateControls = controls.PrivateIds;
         store = new(CorpusPath, Path.Combine(AppSettings.DirectoryPath, "stores"), !settings.OpenedCorpora.Contains(identity));
         try
         {
-            host = new(store, CorpusPath, ControlCatalog.LoadBuiltIn(), ContextByteBudget);
+            host = new(store, CorpusPath, controls, ContextByteBudget);
             settings.CorpusPath = CorpusPath;
             if (!store.ReadOnly && !settings.OpenedCorpora.Contains(identity))
                 settings.OpenedCorpora.Add(identity);

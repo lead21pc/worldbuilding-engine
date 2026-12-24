@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Fth.Core;
 
@@ -7,6 +8,8 @@ public sealed class ControlCatalog
     public IReadOnlyDictionary<string, string> Conditions { get; }
 
     public IReadOnlyDictionary<string, ControlDescriptor> Controls { get; }
+
+    public IReadOnlyList<string> PrivateIds { get; private init; } = [];
 
     private readonly Dictionary<string, byte[]> payloads;
 
@@ -92,6 +95,78 @@ public sealed class ControlCatalog
 
     public static ControlCatalog LoadBuiltIn()
     {
+        var files = ReadBuiltInFiles();
+        return new(Codec.Utf8.GetString(files["catalog.json"]), files);
+    }
+
+    // Adds the controls that the user keeps outside the application. Any fault stops the load, so a control is never skipped silently.
+    public static ControlCatalog Load(string privateDirectory)
+    {
+        if (!Directory.Exists(privateDirectory))
+            return LoadBuiltIn();
+        var part = "catalog.json";
+        try
+        {
+            var texts = Directory.GetFiles(privateDirectory, "*.md").Select(path => Path.GetFileName(path)).ToHashSet();
+            var catalogPath = Path.Combine(privateDirectory, part);
+            if (!File.Exists(catalogPath))
+                return texts.Count == 0 ? LoadBuiltIn() : throw new CoreException(ErrorCode.PRIVATE_CONTROLS_INVALID, part);
+            var files = ReadBuiltInFiles();
+            var merged = JsonNode.Parse(files["catalog.json"])!;
+            var conditions = merged["conditions"]!.AsObject();
+            var controls = merged["controls"]!.AsArray();
+            var privateIds = new List<string>();
+            var ids = controls.Select(control => (string)control!["id"]!).ToHashSet();
+            using var document = StrictJson.Parse(File.ReadAllText(catalogPath));
+            StrictJson.ValidateFields(document.RootElement, "conditions controls", "controls");
+            if (document.RootElement.TryGetProperty("conditions", out var added))
+                foreach (var property in added.EnumerateObject())
+                {
+                    part = property.Name;
+                    if (!conditions.TryAdd(property.Name, JsonNode.Parse(property.Value.GetRawText())))
+                        throw new CoreException(ErrorCode.CONDITION_INVALID, part);
+                }
+
+            part = "catalog.json";
+            foreach (var element in document.RootElement.GetProperty("controls").EnumerateArray())
+            {
+                part = "catalog.json";
+                var id = StrictJson.ReadString(element, "id");
+                part = id;
+                var reference = StrictJson.ReadString(element, "payload_reference");
+                if (!ids.Add(id) || !texts.Remove(reference) || files.ContainsKey(reference))
+                    throw new CoreException(ErrorCode.CONTROL_INVALID, id);
+                files[reference] = File.ReadAllBytes(Path.Combine(privateDirectory, reference));
+                var control = JsonNode.Parse(element.GetRawText())!.AsObject();
+                // The user edits these files by hand, so the checksum is optional here and still verified when present.
+                control.TryAdd("payload_sha256", Codec.ComputeHash(files[reference]));
+                control.TryAdd("hard_requires", new JsonArray());
+                control.TryAdd("conditional_requires", new JsonArray());
+                controls.Add((JsonNode)control);
+                privateIds.Add(id);
+            }
+
+            if (texts.Count > 0)
+            {
+                part = texts.Order(StringComparer.Ordinal).First();
+                throw new CoreException(ErrorCode.CONTROL_INVALID, part);
+            }
+
+            part = "catalog.json";
+            return new(merged.ToJsonString(), files) { PrivateIds = privateIds };
+        }
+        catch (CoreException exception)
+        {
+            throw new CoreException(ErrorCode.PRIVATE_CONTROLS_INVALID, exception.Parameter is { Length: > 0 } detail ? detail : part);
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or IOException or UnauthorizedAccessException)
+        {
+            throw new CoreException(ErrorCode.PRIVATE_CONTROLS_INVALID, part);
+        }
+    }
+
+    private static Dictionary<string, byte[]> ReadBuiltInFiles()
+    {
         const string prefix = "Fth.Core.Controls.";
         var assembly = typeof(ControlCatalog).Assembly;
         var files = new Dictionary<string, byte[]>();
@@ -103,7 +178,7 @@ public sealed class ControlCatalog
             files[name[prefix.Length..]] = bytes;
         }
 
-        return new(Codec.Utf8.GetString(files["catalog.json"]), files);
+        return files;
     }
 
     internal List<string> ComputeClosure(IEnumerable<ControlRoot> roots)
