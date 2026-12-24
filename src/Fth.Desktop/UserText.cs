@@ -88,6 +88,7 @@ internal static class UserText
             "cancelled" => "Bạn đã dừng lượt này. Bấm Tiếp tục để làm tiếp.",
             "budget" => "Model đã làm quá nhiều bước mà chưa xong. Bấm Tiếp tục, hoặc chia nhỏ câu hỏi.",
             "no_progress" => "Model lặp lại mà không tiến thêm. Bấm Tiếp tục, hoặc hỏi rõ hơn.",
+            "replies_rejected" when parts[1] == nameof(ErrorCode.BUDGET_EXCEEDED) => DescribeError(ErrorCode.BUDGET_EXCEEDED),
             "replies_rejected" => "Model trả lời sai cách nhiều lần nên lượt này dừng lại. Bấm Tiếp tục, hoặc chọn model mạnh hơn.",
             "model" when Enum.TryParse<ModelError>(parts[1], out var error) => DescribeError(error, parts.ElementAtOrDefault(2) ?? ""),
             "host" when Enum.TryParse<ErrorCode>(parts[1], out var error) => DescribeError(error),

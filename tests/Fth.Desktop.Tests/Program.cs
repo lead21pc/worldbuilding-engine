@@ -293,6 +293,8 @@ internal static class Program
         failure = new ModelException(ModelError.FAILED, "Odd failure");
         Click(window, "ContinueButton");
         WaitFor(() => GetTask(window)?.Execution == Execution.PAUSED && window.Workspace!.RunningTaskId is null, "second pause");
+        var refused = UserText.DescribeStatus(new() { Execution = Execution.PAUSED, PauseReason = "replies_rejected:BUDGET_EXCEEDED" });
+        IsTrue(refused.Contains("cuộc mới"), "a refused source is not explained: " + refused);
         IsTrue(ReadText(window).Contains("Odd failure"), "the reported cause is not shown:\n" + ReadText(window));
         window.Close();
         Dispatcher.UIThread.RunJobs();
