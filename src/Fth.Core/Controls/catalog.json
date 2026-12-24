@@ -1,0 +1,117 @@
+{
+  "conditions": {
+    "institutional_interface_material": "Institutional authority, membership, rules or enforcement materially decide the reasoning.",
+    "economic_mechanism_material": "Exchange, incentives, contracts, resources or economic stabilization materially decide the reasoning.",
+    "operational_conflict_material": "War, combat, command or another operational conflict materially decides the reasoning.",
+    "actor_reception_material": "How an actor receives, judges or responds to a rule, order or other signal materially decides the reasoning."
+  },
+  "controls": [
+    {
+      "id": "STRUCTURE_AGENCY",
+      "payload_reference": "STRUCTURE_AGENCY.md",
+      "include_trigger": "The conclusion depends on how parts of the world relate, on whether power gives authority, on what an actor can know or choose, or on whether a mechanism decides an outcome.",
+      "exclude_trigger": "A direct fact lookup, or a relation that is only mentioned and does not affect the conclusion.",
+      "hard_requires": [],
+      "conditional_requires": [],
+      "payload_sha256": "D4054B884CA99C78462BE7EB3225F8521C8FA883584533B902AFEF3858A66E31"
+    },
+    {
+      "id": "ECONOMY",
+      "payload_reference": "ECONOMY.md",
+      "include_trigger": "The conclusion depends on resources, funding, exchange, incentives, scarcity, or an authority stabilizing a shortage or failure.",
+      "exclude_trigger": "Money, trade or work is only mentioned and does not affect the conclusion.",
+      "hard_requires": [],
+      "conditional_requires": [],
+      "payload_sha256": "513C848A39A51ED56CF600849DAA8960F8B78B95439C008833A7CD37C49562D6"
+    },
+    {
+      "id": "INSTITUTIONS",
+      "payload_reference": "INSTITUTIONS.md",
+      "include_trigger": "The conclusion depends on an institution's authority, enforcement, legitimacy or continuity, or the task checks or designs how a society works, changes or fails.",
+      "exclude_trigger": "A direct fact lookup about an institution, or an institution that is only mentioned.",
+      "hard_requires": [],
+      "conditional_requires": [
+        {
+          "when": "economic_mechanism_material",
+          "target": "ECONOMY"
+        }
+      ],
+      "payload_sha256": "B7EFC69E3D5E39B42D80BD2F3913EF37AFF98CD5F74723F6DA99F75B3BC94FD4"
+    },
+    {
+      "id": "WAR",
+      "payload_reference": "WAR.md",
+      "include_trigger": "The conclusion depends on war, combat, command, military movement or supply, escalation, or the course of an operational conflict.",
+      "exclude_trigger": "A conflict that is only background, or a figurative use of war words.",
+      "hard_requires": [],
+      "conditional_requires": [],
+      "payload_sha256": "B6FC53DF815CFA1C205D650A24C845884A58B7EE9B0D67D2085C55AB8116C603"
+    },
+    {
+      "id": "ACTOR_RECEPTION",
+      "payload_reference": "ACTOR_RECEPTION.md",
+      "include_trigger": "The conclusion depends on whether an actor received, understood, believed, accepted or obeyed a law, order, doctrine, rumour or other signal.",
+      "exclude_trigger": "A signal is only mentioned and nobody's knowledge or response affects the conclusion.",
+      "hard_requires": [
+        "STRUCTURE_AGENCY"
+      ],
+      "conditional_requires": [
+        {
+          "when": "institutional_interface_material",
+          "target": "INSTITUTIONS"
+        },
+        {
+          "when": "operational_conflict_material",
+          "target": "WAR"
+        },
+        {
+          "when": "economic_mechanism_material",
+          "target": "ECONOMY"
+        }
+      ],
+      "payload_sha256": "13758C78B049BB90DBDAD138B2DA3A610392503DC28E8250C21DA133FA116761"
+    },
+    {
+      "id": "BELIEF_CULTURE",
+      "payload_reference": "BELIEF_CULTURE.md",
+      "include_trigger": "The conclusion depends on doctrine and practice, on how widely a custom or belief is held, on how it spreads or changes, or on recognition of a symbol.",
+      "exclude_trigger": "A direct fact lookup, or a cultural label alone.",
+      "hard_requires": [],
+      "conditional_requires": [
+        {
+          "when": "actor_reception_material",
+          "target": "ACTOR_RECEPTION"
+        },
+        {
+          "when": "institutional_interface_material",
+          "target": "INSTITUTIONS"
+        },
+        {
+          "when": "economic_mechanism_material",
+          "target": "ECONOMY"
+        },
+        {
+          "when": "operational_conflict_material",
+          "target": "WAR"
+        }
+      ],
+      "payload_sha256": "DF2BA9ED08FCFE7AE7843EBA6AD9FA12B51A808982D713624727E8A849346554"
+    },
+    {
+      "id": "MORTALITY",
+      "payload_reference": "MORTALITY.md",
+      "include_trigger": "The conclusion depends on whether someone dies, survives, is rescued, is captured or returns, or on whether importance protects them.",
+      "exclude_trigger": "A past death that is only mentioned and is not in question.",
+      "hard_requires": [
+        "STRUCTURE_AGENCY"
+      ],
+      "conditional_requires": [
+        {
+          "when": "operational_conflict_material",
+          "target": "WAR"
+        }
+      ],
+      "payload_sha256": "0011028F029A5F49B23F1B3A12D6E13882CE0CFEACC2613908969707BFCC1D34"
+    }
+  ]
+}

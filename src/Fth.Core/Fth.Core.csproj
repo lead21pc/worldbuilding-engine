@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Fth.Core</AssemblyName>
+    <RootNamespace>Fth.Core</RootNamespace>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <EmbeddedResource Include="Controls/*" LogicalName="Fth.Core.Controls.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Model/Instructions.md" LogicalName="Fth.Core.Model.Instructions.md" />
+    <EmbeddedResource Include="Model/ReplySchema.json" LogicalName="Fth.Core.Model.ReplySchema.json" />
+    <InternalsVisibleTo Include="Fth.Core.Tests" />
+  </ItemGroup>
+</Project>
