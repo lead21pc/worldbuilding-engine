@@ -64,7 +64,7 @@ File names and the `AFM-` prefix are fixed for now. Files must be UTF-8. A modul
 ## Known limits
 
 - One provider: Claude, through Claude Code.
-- About 450 KB of context per conversation. When it is full, the app stops and says so; it does not summarize silently.
+- About 320 KB of context per conversation, which is roughly 160,000 tokens of Vietnamese text. When it is full, the app stops and says so; it does not summarize silently.
 - No lore editing, no import from other tools, no search.
 - Smaller models follow the protocol less reliably. See [model results](docs/model-results.md).
 

@@ -250,7 +250,7 @@ internal static class ModelTests
                 Assert.IsTrue(arguments.Contains(name), name);
         });
         foreach (var (mode, error) in new[] { ("extra-tool", ModelError.NOT_ISOLATED), ("other-model", ModelError.FAILED),
-            ("compacted", ModelError.CONTEXT_COMPACTED), ("limit", ModelError.USAGE_LIMIT), ("logged-out", ModelError.LOGIN_REQUIRED),
+            ("compacted", ModelError.CONTEXT_COMPACTED), ("too-long", ModelError.CONTEXT_FULL), ("limit", ModelError.USAGE_LIMIT), ("logged-out", ModelError.LOGIN_REQUIRED),
                 ("hang", ModelError.TIMEOUT) })
             Add("cli_rejects_" + mode, () =>
             {
@@ -282,6 +282,13 @@ internal static class ModelTests
         {
             using var fixture = new Fixture();
             Assert.AreEqual(ModelError.NOT_ISOLATED, ThrowModelError(() => _ = new ClaudeCliSession("model-a", fixture.Root)));
+        });
+        Add("pause_keeps_the_reported_cause", () =>
+        {
+            using var fixture = new Fixture();
+            var runner = new TurnRunner(fixture.Host, () => FakeClaude.CreateSession("odd-failure", fixture.Home));
+            ThrowModelError(() => runner.RunAsync(fixture.Id).GetAwaiter().GetResult());
+            Assert.AreEqual("model:FAILED:Odd failure", fixture.State.PauseReason);
         });
         Add("built_in_controls_load_with_triggers", () =>
         {

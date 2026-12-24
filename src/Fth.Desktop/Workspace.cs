@@ -7,8 +7,9 @@ internal sealed class Workspace : IDisposable
 {
     internal const string Provider = "claude-cli";
 
-    // About 160,000 tokens of mixed Vietnamese text and JSON, which leaves room for replies in a 200,000-token window.
-    private const int ContextByteBudget = 450_000;
+    // Both models have a 200,000-token window. Vietnamese lore measured about two bytes per token, so this is about 160,000 tokens.
+    // The rest is for the replies and state updates of one turn.
+    private const int ContextByteBudget = 320_000;
 
     internal static readonly string[] Models = ["claude-opus-5-6", "claude-haiku-5-5"];
 

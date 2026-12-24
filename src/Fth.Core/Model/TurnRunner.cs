@@ -54,7 +54,9 @@ public sealed class TurnRunner(TaskHost host, Func<IModelSession> openSession)
         }
         catch (ModelException exception)
         {
-            PauseRunningTask(id, "model:" + exception.Error);
+            // Without the reported cause a stored failure cannot be explained later.
+            var detail = string.Join(' ', exception.Detail.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+            PauseRunningTask(id, "model:" + exception.Error + (detail.Length > 0 ? ":" + detail : ""));
             throw;
         }
         catch (CoreException exception)

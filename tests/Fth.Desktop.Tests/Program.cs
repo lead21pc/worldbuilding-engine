@@ -44,6 +44,7 @@ internal static class Program
             ("proposal_can_be_accepted_without_becoming_canon", AcceptProposal),
             ("stop_pauses_and_continue_finishes", StopAndContinue),
             ("model_failure_is_explained_and_text_is_kept", ExplainFailure),
+            ("full_context_and_unknown_failure_are_explained", ExplainModelFailures),
             ("closing_during_turn_reopens_with_unfinished_task", CloseAndReopen),
             ("second_window_is_read_only", OpenTwice),
             ("missing_store_is_reported_not_recreated", ReportMissingStore),
@@ -277,6 +278,22 @@ internal static class Program
         window = Open();
         IsTrue(window.Workspace is { IsReadOnly: true }, "a missing store was silently recreated");
         IsTrue(Find<Control>(window, "ReadOnlyBanner") is { IsEffectivelyVisible: true }, "no banner");
+        window.Close();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static void ExplainModelFailures()
+    {
+        var failure = new ModelException(ModelError.CONTEXT_FULL, "Prompt is too long");
+        var window = Open((_, _) => throw failure);
+        Send(window, "Hỏi");
+        WaitFor(() => GetTask(window)?.Execution == Execution.PAUSED, "pause");
+        var text = ReadText(window);
+        IsTrue(text.Contains("đã đầy") && text.Contains("cuộc mới"), "full context is not explained:\n" + text);
+        failure = new ModelException(ModelError.FAILED, "Odd failure");
+        Click(window, "ContinueButton");
+        WaitFor(() => GetTask(window)?.Execution == Execution.PAUSED && window.Workspace!.RunningTaskId is null, "second pause");
+        IsTrue(ReadText(window).Contains("Odd failure"), "the reported cause is not shown:\n" + ReadText(window));
         window.Close();
         Dispatcher.UIThread.RunJobs();
     }

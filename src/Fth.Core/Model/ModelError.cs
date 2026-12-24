@@ -7,6 +7,7 @@ public enum ModelError
     USAGE_LIMIT,
     NOT_ISOLATED,
     CONTEXT_COMPACTED,
+    CONTEXT_FULL,
     TIMEOUT,
     FAILED
 }

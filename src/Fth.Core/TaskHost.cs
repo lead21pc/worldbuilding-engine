@@ -373,6 +373,9 @@ public sealed partial class TaskHost
                     };
                     if (id != "92" && kind != SourceKind.FullFile)
                         throw new CoreException(ErrorCode.JSON_TYPE, "kind");
+                    // A scope selects part of source 92. The full file is the same text whatever scope the model names.
+                    if (kind == SourceKind.FullFile)
+                        scope = "";
                     if (Operations.RequiresFullFile(state.Operation) && id == "92" && kind != SourceKind.FullFile)
                         throw new CoreException(ErrorCode.FULL_FILE_REQUIRED, "92");
                     if (id is "90" or "93" && !HasPermission(state, Permission.ReadHistory))
@@ -624,6 +627,7 @@ public sealed partial class TaskHost
             var before = Codec.ComputeHash(Codec.Serialize(state));
             if (state.Execution != Execution.RUNNING)
                 return Result.Fail(ErrorCode.NOT_RUNNING);
+            MergeDuplicateFiles(state);
             RebuildControls(state, deliveries);
             foreach (var evidence in state.Evidence.Where(evidence => evidence.Kind != SourceKind.Control && !evidence.Released
                 && !evidence.Superseded && evidence.Epoch != state.Epoch).ToArray())
@@ -655,6 +659,25 @@ public sealed partial class TaskHost
         {
             store.DiscardPending();
             return Result.Fail(exception.Code, exception.Parameter);
+        }
+    }
+
+    // Tasks stored by earlier versions can hold the same full file twice. The text is identical, so conclusions stay reviewed.
+    private static void MergeDuplicateFiles(TaskState state)
+    {
+        foreach (var group in state.Evidence.Where(evidence => evidence.Kind == SourceKind.FullFile && evidence.SourceId == "92"
+            && !evidence.Released && !evidence.Superseded).GroupBy(evidence => evidence.ContentHash).ToArray())
+        {
+            var kept = group.First();
+            kept.Scope = "";
+            foreach (var duplicate in group.Skip(1))
+            {
+                duplicate.Superseded = true;
+                kept.Epoch = Math.Max(kept.Epoch, duplicate.Epoch);
+                foreach (var dependencies in state.Claims.Select(claim => claim.Dependencies).Concat(state.Answers.Select(answer => answer.Dependencies)))
+                    if (dependencies.Remove(duplicate.Id) && !dependencies.Contains(kept.Id))
+                        dependencies.Add(kept.Id);
+            }
         }
     }
 

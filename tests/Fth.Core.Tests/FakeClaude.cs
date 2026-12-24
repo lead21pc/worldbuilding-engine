@@ -51,6 +51,8 @@ internal static class FakeClaude
                 Write(new { type = "system", subtype = "compact_boundary" });
             if (mode == "limit")
                 Write(new { type = "result", subtype = "success", is_error = true, api_error_status = 429, result = "limit" });
+            else if (mode is "too-long" or "odd-failure")
+                Write(new { type = "result", subtype = "success", is_error = true, result = mode == "too-long" ? "Prompt is too long" : "Odd\nfailure" });
             else if (mode == "prose")
                 Write(new { type = "result", subtype = "success", is_error = false, result = "Xin lỗi" });
             else

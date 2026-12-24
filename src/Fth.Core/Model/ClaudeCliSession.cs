@@ -174,6 +174,7 @@ public sealed class ClaudeCliSession : IModelSession
     {
         var error = status == 429 || detail.Contains("limit reached", StringComparison.OrdinalIgnoreCase)
             || detail.Contains("hit your", StringComparison.OrdinalIgnoreCase) ? ModelError.USAGE_LIMIT
+            : detail.Contains("prompt is too long", StringComparison.OrdinalIgnoreCase) ? ModelError.CONTEXT_FULL
             : status == 401 || detail.Contains("/login", StringComparison.OrdinalIgnoreCase) ? ModelError.LOGIN_REQUIRED : ModelError.FAILED;
         return new(error, detail.Length > 300 ? detail[..300] : detail);
     }

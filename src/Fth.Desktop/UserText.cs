@@ -82,14 +82,14 @@ internal static class UserText
 
     private static string DescribePause(string reason)
     {
-        var parts = reason.Split(':', 2);
+        var parts = reason.Split(':', 3);
         return parts[0] switch
         {
             "cancelled" => "Bạn đã dừng lượt này. Bấm Tiếp tục để làm tiếp.",
             "budget" => "Model đã làm quá nhiều bước mà chưa xong. Bấm Tiếp tục, hoặc chia nhỏ câu hỏi.",
             "no_progress" => "Model lặp lại mà không tiến thêm. Bấm Tiếp tục, hoặc hỏi rõ hơn.",
             "replies_rejected" => "Model trả lời sai cách nhiều lần nên lượt này dừng lại. Bấm Tiếp tục, hoặc chọn model mạnh hơn.",
-            "model" when Enum.TryParse<ModelError>(parts[1], out var error) => DescribeError(error),
+            "model" when Enum.TryParse<ModelError>(parts[1], out var error) => DescribeError(error, parts.ElementAtOrDefault(2) ?? ""),
             "host" when Enum.TryParse<ErrorCode>(parts[1], out var error) => DescribeError(error),
             _ => "Lượt này đang tạm dừng. Bấm Tiếp tục để làm tiếp."
         };
@@ -97,7 +97,7 @@ internal static class UserText
 
     internal static string DescribeError(Exception exception) => exception switch
     {
-        ModelException failure => DescribeError(failure.Error),
+        ModelException failure => DescribeError(failure.Error, failure.Detail),
         CoreException { Code: ErrorCode.PRIVATE_CONTROLS_INVALID } failure => $"Control riêng bị lỗi ở \"{failure.Parameter}\". "
             + $"Hãy sửa trong thư mục {AppSettings.ControlsPath} rồi mở lại. Ứng dụng chưa mở lore để tránh trả lời khi thiếu bước kiểm.",
         CoreException failure => DescribeError(failure.Code),
@@ -106,14 +106,17 @@ internal static class UserText
         _ => "Có lỗi ngoài dự kiến: " + exception.Message
     };
 
-    internal static string DescribeError(ModelError error) => error switch
+    internal static string DescribeError(ModelError error, string detail) => error switch
     {
         ModelError.CLI_MISSING => "Không tìm thấy Claude CLI. Hãy cài Claude Code, mở lại ứng dụng rồi bấm Tiếp tục.",
         ModelError.LOGIN_REQUIRED => "Claude CLI chưa đăng nhập. Mở cửa sổ lệnh, chạy claude, đăng nhập rồi bấm Tiếp tục.",
         ModelError.USAGE_LIMIT => "Tài khoản Claude đã hết hạn mức. Đợi hạn mức mở lại hoặc đổi model, rồi bấm Tiếp tục.",
         ModelError.NOT_ISOLATED => "Claude CLI mở kèm công cụ ngoài ý muốn nên ứng dụng đã dừng để bảo vệ lore. Hãy cập nhật Claude CLI.",
         ModelError.CONTEXT_COMPACTED => "Cuộc này quá dài nên Claude CLI đã tự rút gọn. Ứng dụng dừng để không mất chi tiết. Hãy mở cuộc mới.",
+        ModelError.CONTEXT_FULL => "Cuộc này đã đầy sức chứa của model. Hãy mở cuộc mới với câu hỏi hẹp hơn. "
+            + "Tiếp tục thường không giúp được và vẫn tốn hạn mức.",
         ModelError.TIMEOUT => "Model không phản hồi trong 5 phút. Kiểm tra mạng rồi bấm Tiếp tục.",
+        _ when detail.Length > 0 => $"Claude CLI gặp lỗi: \"{detail}\". Có thể bấm Tiếp tục để thử lại.",
         _ => "Claude CLI gặp lỗi. Bấm Tiếp tục để thử lại."
     };
 

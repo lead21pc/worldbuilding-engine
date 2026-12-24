@@ -9,6 +9,35 @@ internal static class EvidenceTests
 
     internal static void Register(Action<string, string, Action> add)
     {
+        add("evidence", "full_issue_file_is_sent_once_whatever_the_scope", () =>
+        {
+            using var fixture = new Fixture();
+            Assert.Succeed(fixture.Transition(new { op = "need_source", source_id = "92", question = "x", scope = "group:alpha" }));
+            Assert.Succeed(fixture.Transition(new { op = "need_source", source_id = "AFM-001", question = "x" }));
+            Assert.AreEqual(1, fixture.State.Evidence.Count(evidence => evidence.SourceId == "92"));
+        });
+        add("evidence", "stored_duplicate_is_merged_without_losing_references", () =>
+        {
+            using var fixture = new Fixture();
+            fixture.RequestSource("92");
+            var state = fixture.State;
+            var original = state.Evidence.Single(evidence => evidence.SourceId == "92");
+            var copy = JsonSerializer.Deserialize<Evidence>(JsonSerializer.Serialize(original))!;
+            copy.Id = "copy";
+            original.Scope = "old scope";
+            state.Evidence.Add(copy);
+            state.Claims.Add(new() { Text = "c", Dependencies = [original.Id, copy.Id] });
+            state.Revision++;
+            fixture.Store.Save(state, "test");
+            Assert.Succeed(fixture.Host.RedeliverSources(fixture.Id));
+            state = fixture.State;
+            Assert.AreEqual(1, state.Evidence.Count(evidence => evidence.SourceId == "92" && !evidence.Superseded));
+            Assert.IsTrue(state.Claims.Single().Dependencies.SequenceEqual([original.Id]));
+            Assert.IsTrue(state.Claims.Single().Status != ClaimStatus.STALE);
+            var revision = state.Revision;
+            Assert.Succeed(fixture.Host.RedeliverSources(fixture.Id));
+            Assert.AreEqual(revision, fixture.State.Revision);
+        });
         void Add(string name, Action run) => add("evidence", name, run);
         Add("inherited_history_marks_new_proposals", () =>
         {
